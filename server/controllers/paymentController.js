@@ -487,6 +487,16 @@ export async function verifyInvestmentPayment(req, res) {
     |--------------------------------------------------------------------------
     */
 
+    console.log("Funding calculation:", {
+  ideaId: idea._id,
+  amountRaised: idea.amountRaised,
+  fundingRequired: idea.fundingRequired,
+  fundingStatus: idea.fundingStatus,
+  remaining:
+    Number(idea.fundingRequired) -
+    Number(idea.amountRaised),
+});
+
     if (
       idea.amountRaised >=
       idea.fundingRequired

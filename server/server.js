@@ -34,6 +34,9 @@ import savedIdeaRoutes from "./routes/savedIdeaRoutes.js";
 
 import investmentAnalysisRoutes from "./routes/investmentAnalysisRoutes.js";
 
+
+import proposalRoutes from "./routes/proposalRoutes.js";
+
 const app = express();
 
 const PORT =
@@ -175,6 +178,8 @@ app.use(
 app.use("/api/admin", adminRoutes);
 
 app.use("/api/notifications", notificationRoutes);
+
+app.use("/api/proposals", proposalRoutes);
 
 app.use("/api/saved-ideas", savedIdeaRoutes);
 

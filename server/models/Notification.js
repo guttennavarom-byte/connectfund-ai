@@ -29,6 +29,12 @@ const notificationSchema = new mongoose.Schema(
         "MEETING_REQUEST",
         "MEETING_CONFIRMED",
         "SYSTEM",
+        "INVESTMENT_PROPOSAL",
+        "PROPOSAL_ACCEPTED",
+        "PROPOSAL_REJECTED",
+        "PROPOSAL_MORE_INFO_REQUIRED",
+        
+
       ],
       default: "SYSTEM",
     },

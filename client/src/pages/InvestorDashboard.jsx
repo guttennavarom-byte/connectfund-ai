@@ -27,6 +27,11 @@ export default function InvestorDashboard() {
 
   const [ideas, setIdeas] = useState([]);
 
+  // Incoming proposals from entrepreneurs
+const [receivedProposals, setReceivedProposals] = useState([]);
+const [proposalsLoading, setProposalsLoading] = useState(true);
+const [proposalsError, setProposalsError] = useState("");
+
   // ======================================
   // SAVED / BOOKMARK STATES
   // ======================================
@@ -50,7 +55,7 @@ export default function InvestorDashboard() {
   // STARTUP COMPARISON STATES
   // ======================================
 
-  const [compareIdeaIds, setCompareIdeaIds] = useState([
+  const [compareIdeaIds, setCompareIdeaIds] = useState([]);
     function toggleCompareIdea(ideaId) {
   setCompareIdeaIds((current) => {
     if (current.includes(ideaId)) {
@@ -65,7 +70,7 @@ export default function InvestorDashboard() {
     return [...current, ideaId];
   });
 }
-  ]);
+
 
   // ======================================
   // FILTER STATES
@@ -93,6 +98,7 @@ export default function InvestorDashboard() {
     loadIdeas();
     loadSavedIdeaIds();
     loadInvestorStats();
+    loadReceivedProposals();
   }, []);
 
   // ======================================
@@ -205,6 +211,232 @@ export default function InvestorDashboard() {
       setStatsLoading(false);
     }
   }
+  
+{/* ======================================
+    INCOMING FUNDING REQUESTS
+====================================== */}
+
+<section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-10">
+
+  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+    <div>
+      <h2 className="text-2xl font-black">
+        Incoming Funding Requests
+      </h2>
+      <p className="text-gray-500 text-sm mt-1">
+        Business proposals sent by entrepreneurs for your consideration.
+      </p>
+    </div>
+
+    <span className="rounded-full bg-orange-100 text-orange-700 px-4 py-2 text-sm font-bold">
+      {receivedProposals.length} request
+      {receivedProposals.length !== 1 ? "s" : ""}
+    </span>
+  </div>
+
+  {proposalsLoading ? (
+    <p className="text-gray-500 py-6 text-center">
+      Loading funding requests...
+    </p>
+  ) : proposalsError ? (
+    <div className="bg-red-50 text-red-700 rounded-xl p-4">
+      {proposalsError}
+    </div>
+  ) : receivedProposals.length === 0 ? (
+    <div className="rounded-2xl border border-dashed border-gray-200 p-8 text-center">
+      <Building2 size={36} className="mx-auto text-gray-300" />
+
+      <h3 className="font-black text-lg mt-3">
+        No funding requests yet
+      </h3>
+
+      <p className="text-gray-500 text-sm mt-2">
+        When entrepreneurs send you proposals, they will appear here.
+      </p>
+    </div>
+  ) : (
+    <div className="space-y-4">
+      {receivedProposals.map((proposal) => {
+        const idea = proposal.businessIdea || {};
+        const entrepreneur =
+          proposal.entrepreneur &&
+          typeof proposal.entrepreneur === "object"
+            ? proposal.entrepreneur
+            : {};
+
+        const proposalId = proposal._id;
+        const ideaId = idea._id || proposal.businessIdea;
+
+        const amount =
+          proposal.proposedAmount ??
+          proposal.investmentAmount ??
+          proposal.amount ??
+          proposal.fundingAmount;
+
+        const status = proposal.status || "PENDING";
+
+        return (
+          <div
+            key={proposalId}
+            className="border border-gray-100 rounded-2xl p-5 hover:border-orange-200 transition"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-wide text-orange-600">
+                  {idea.category || "Business proposal"}
+                </p>
+
+                <h3 className="text-xl font-black mt-1">
+                  {idea.title || idea.companyName || "Business idea"}
+                </h3>
+
+                {idea.companyName && idea.title && (
+                  <p className="text-sm text-gray-500">
+                    {idea.companyName}
+                  </p>
+                )}
+
+                <p className="text-sm text-gray-600 mt-2">
+                  From: {entrepreneur.name || "Entrepreneur"}
+                </p>
+              </div>
+
+              <span className="self-start rounded-full bg-orange-50 text-orange-700 px-3 py-1 text-xs font-bold">
+                {String(status).replaceAll("_", " ")}
+              </span>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 mt-5">
+              <div className="bg-gray-50 rounded-xl p-4">
+                <p className="text-xs text-gray-500">
+                  Proposed investment
+                </p>
+                <p className="font-black mt-1">
+                  {amount != null
+                    ? `₹${Number(amount).toLocaleString("en-IN")}`
+                    : "Check proposal details"}
+                </p>
+              </div>
+
+              <div className="bg-gray-50 rounded-xl p-4">
+                <p className="text-xs text-gray-500">
+                  Business funding target
+                </p>
+                <p className="font-black mt-1">
+                  {idea.fundingRequired != null
+                    ? `₹${Number(idea.fundingRequired).toLocaleString("en-IN")}`
+                    : "Not available"}
+                </p>
+              </div>
+            </div>
+
+            {proposal.message && (
+              <div className="mt-4">
+                <p className="text-xs font-bold text-gray-500 mb-1">
+                  Proposal message
+                </p>
+                <p className="text-sm text-gray-700">
+                  {proposal.message}
+                </p>
+              </div>
+            )}
+
+            {ideaId && typeof ideaId === "string" && (
+              <Link
+                to={`/ideas/${ideaId}`}
+                className="mt-5 w-full sm:w-auto bg-black text-white px-5 py-3 rounded-xl font-bold inline-flex items-center justify-center gap-2 hover:bg-gray-800"
+              >
+                View Business Idea
+                <ArrowRight size={17} />
+              </Link>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  )}
+</section>
+
+
+
+  // ======================================
+// LOAD INCOMING ENTREPRENEUR PROPOSALS
+// ======================================
+
+async function loadReceivedProposals() {
+  try {
+    setProposalsLoading(true);
+    setProposalsError("");
+
+    const response = await api.get("/proposals/received");
+
+    const data = response.data;
+
+    setReceivedProposals(
+      Array.isArray(data)
+        ? data
+        : data.proposals || data.receivedProposals || []
+    );
+  } catch (error) {
+    console.error("Load received proposals error:", error);
+
+    setProposalsError(
+      error?.response?.data?.message ||
+        "Unable to load incoming funding requests."
+    );
+  } finally {
+    setProposalsLoading(false);
+  }
+}
+
+
+async function respondToFundingProposal(proposalId, status) {
+  const investorResponse = window.prompt(
+    status === "ACCEPTED"
+      ? "Optional message to the entrepreneur:"
+      : status === "REJECTED"
+        ? "Reason for declining (optional):"
+        : "What additional information do you need?"
+  );
+
+  // Allow cancellation without changing the proposal.
+  if (investorResponse === null) {
+    return;
+  }
+
+  if (
+    status === "MORE_INFO_REQUIRED" &&
+    !investorResponse.trim()
+  ) {
+    alert("Please specify what information you need.");
+    return;
+  }
+
+  try {
+    await api.patch(`/proposals/${proposalId}/respond`, {
+      status,
+      investorResponse: investorResponse.trim(),
+    });
+
+    alert(
+      status === "ACCEPTED"
+        ? "Proposal accepted!"
+        : status === "REJECTED"
+          ? "Proposal rejected."
+          : "Request for more information sent."
+    );
+
+    await loadReceivedProposals();
+  } catch (error) {
+    console.error("Respond to proposal error:", error);
+
+    alert(
+      error?.response?.data?.message ||
+        "Could not update the proposal. Please try again."
+    );
+  }
+}
+
 
   // ======================================
   // SAVE / REMOVE IDEA
@@ -490,6 +722,150 @@ export default function InvestorDashboard() {
           />
 
         </div>
+
+        
+{/* INCOMING FUNDING REQUESTS */}
+
+<section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-8">
+  <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div>
+      <h2 className="text-2xl font-black text-gray-900">
+        Incoming Funding Requests
+      </h2>
+      <p className="text-sm text-gray-500 mt-1">
+        Review proposals sent by entrepreneurs.
+      </p>
+    </div>
+
+    <span className="rounded-full bg-orange-100 text-orange-700 px-4 py-2 font-bold text-sm">
+      {receivedProposals.filter(
+        (proposal) =>
+          (proposal.status || "PENDING").toUpperCase() === "PENDING"
+      ).length} Pending
+    </span>
+  </div>
+
+  {proposalsLoading ? (
+    <p className="text-gray-500 py-5">
+      Loading requests...
+    </p>
+  ) : proposalsError ? (
+    <p className="text-red-600 bg-red-50 rounded-xl p-4">
+      {proposalsError}
+    </p>
+  ) : receivedProposals.length === 0 ? (
+    <div className="border border-dashed border-gray-200 rounded-2xl p-8 text-center">
+      <h3 className="font-bold text-lg">
+        No requests yet
+      </h3>
+      <p className="text-gray-500 text-sm mt-2">
+        Entrepreneur proposals will appear here when they are sent to you.
+      </p>
+    </div>
+  ) : (
+    <div className="space-y-4">
+      {receivedProposals.map((proposal) => {
+        const idea =
+          proposal.businessIdea &&
+          typeof proposal.businessIdea === "object"
+            ? proposal.businessIdea
+            : {};
+
+        const entrepreneur =
+          proposal.entrepreneur &&
+          typeof proposal.entrepreneur === "object"
+            ? proposal.entrepreneur
+            : {};
+
+        const ideaId = idea._id;
+
+        return (
+          <div
+            key={proposal._id}
+            className="border border-gray-200 rounded-2xl p-5"
+          >
+            <div className="flex flex-wrap justify-between gap-3">
+              <div>
+                <h3 className="font-black text-lg">
+                  {idea.title || idea.companyName || "Business Proposal"}
+                </h3>
+
+                <p className="text-sm text-gray-500 mt-1">
+                  From: {entrepreneur.name || "Entrepreneur"}
+                </p>
+              </div>
+
+              <span className="h-fit rounded-full bg-orange-100 text-orange-700 px-3 py-1 text-xs font-bold">
+                {proposal.status || "PENDING"}
+              </span>
+            </div>
+
+            {proposal.message && (
+              <p className="text-gray-600 text-sm mt-3">
+                {proposal.message}
+              </p>
+            )}
+
+           
+{ideaId && (
+  <Link
+    to={`/ideas/${ideaId}`}
+    className="inline-flex mt-4 bg-black text-white px-5 py-3 rounded-xl font-bold"
+  >
+    View Business Idea →
+  </Link>
+)}
+
+{(proposal.status || "PENDING").toUpperCase() === "PENDING" && (
+  <div className="flex flex-wrap gap-3 mt-4">
+    <button
+      type="button"
+      onClick={() =>
+        respondToFundingProposal(proposal._id, "ACCEPTED")
+      }
+      className="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl font-bold"
+    >
+      Accept
+    </button>
+
+    <button
+      type="button"
+      onClick={() =>
+        respondToFundingProposal(proposal._id, "REJECTED")
+      }
+      className="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl font-bold"
+    >
+      Reject
+    </button>
+
+    <button
+      type="button"
+      onClick={() =>
+        respondToFundingProposal(
+          proposal._id,
+          "MORE_INFO_REQUIRED"
+        )
+      }
+      className="border border-orange-300 text-orange-700 hover:bg-orange-50 px-5 py-3 rounded-xl font-bold"
+    >
+      Request More Info
+    </button>
+  </div>
+)}
+
+{(proposal.status || "PENDING").toUpperCase() !== "PENDING" && (
+  <p className="text-sm text-gray-500 mt-4">
+    You have already responded to this proposal.
+  </p>
+)}
+
+          </div>
+        );
+      })}
+    </div>
+  )}
+</section>
+
 
         {/* ======================================
             AI MATCHING

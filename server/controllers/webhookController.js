@@ -84,6 +84,16 @@ async function handlePaymentCaptured(payment) {
     idea.amountRaised += investment.amount;
   }
 
+  console.log("Funding calculation:", {
+  ideaId: idea._id,
+  amountRaised: idea.amountRaised,
+  fundingRequired: idea.fundingRequired,
+  fundingStatus: idea.fundingStatus,
+  remaining:
+    Number(idea.fundingRequired) -
+    Number(idea.amountRaised),
+});
+
   // Prevent amountRaised from exceeding required funding
   if (idea.amountRaised >= idea.fundingRequired) {
     idea.amountRaised = idea.fundingRequired;
